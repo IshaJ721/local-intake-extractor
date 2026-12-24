@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prior Authorization Intake</title>
+  <link rel="icon" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/fonts.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <!-- ============ sign in ============ -->
+  <section id="login-view" class="login-screen hidden">
+    <div class="login-card">
+      <img src="/static/logo.png" alt="The Center for Neurology and Neurophysiology, P.A." class="login-logo">
+      <h1>Prior Authorization Intake</h1>
+      <form id="login-form">
+        <label>Username <input name="username" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="wide">Sign in</button>
+        <p id="login-error" class="error"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ app shell ============ -->
+  <div id="shell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><img src="/static/logo.png" alt="The Center for Neurology and Neurophysiology, P.A."></div>
+      <nav id="tabs">
+        <button class="tab active" data-tab="new">Documents<span id="inbox-count" class="nav-count hidden"></span></button>
+        <button class="tab" data-tab="records">Records</button>
+        <button class="tab" data-tab="patients">Patients</button>
+        <button class="tab" data-tab="drugs">Drugs</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="health" class="health"></div>
+        <div class="account">
+          <div><div id="who" class="who"></div><div id="role" class="role"></div></div>
+          <button id="logout" class="link">Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ============ documents inbox ============ -->
+      <section id="new-view" class="view hidden">
+        <header class="page-head">
+          <h1>Documents</h1>
+          <div class="toolbar">
+            <button id="queue-clear" class="secondary">Clear finished</button>
+            <label class="button">Upload documents<input id="file" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.txt" hidden></label>
+          </div>
+        </header>
+        <div class="page-body">
+          <div class="panel">
+            <div class="panel-head">
+              <span id="queue-summary" class="muted-text">PDF, fax TIFF or image. You can select several, or drag them onto this page.</span>
+            </div>
+            <table class="data inbox">
+              <thead><tr><th>Document</th><th>Status</th><th>Result</th><th></th></tr></thead>
+              <tbody id="queue"></tbody>
+            </table>
+            <div id="queue-empty" class="empty-drop">
+              <div class="empty-icon"></div>
+              <strong>Your inbox is empty</strong>
+              <span>Drag PDFs, faxes or images anywhere on this page.</span>
+              <label for="file" class="button secondary small">Choose files</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ review (full screen split) ============ -->
+      <section id="review" class="view review hidden">
+        <header class="review-head">
+          <button id="review-back" class="secondary small">Back to documents</button>
+          <div class="review-title"><h1 id="review-file"></h1><span id="review-pos" class="muted-text"></span></div>
+          <div class="viewer-tools">
+            <div class="seg" role="group">
+              <button id="view-page" class="seg-btn active">Document</button>
+              <button id="view-text" class="seg-btn">Extracted text</button>
+            </div>
+            <button id="zoom-out" class="secondary small icon-btn" title="Zoom out">−</button>
+            <button id="zoom-in" class="secondary small icon-btn" title="Zoom in">+</button>
+          </div>
+        </header>
+        <div class="review-body">
+          <div class="viewer">
+            <div id="doc-pages" class="doc-pages"></div>
+            <pre id="doc-text" class="doc-text hidden"></pre>
+          </div>
+          <div class="fields-pane">
+            <div class="fields-scroll">
+              <div id="matches" class="matches"></div>
+              <div id="doc-warnings" class="warn-box hidden"></div>
+              <div class="fields-bar">
+                <label class="inline"><input type="checkbox" id="hide-empty" checked> Hide fields not on this document</label>
+              </div>
+              <div id="review-fields"></div>
+            </div>
+            <footer class="fields-foot">
+              <label class="check"><input type="checkbox" id="confirm"> I checked every value against the document</label>
+              <label class="check sub"><input type="checkbox" id="remove-pii-on-save"> Save without patient identifiers</label>
+              <div class="foot-actions">
+                <button id="skip-btn" class="secondary">Discard</button>
+                <button id="save-btn" disabled>Save and next</button>
+              </div>
+              <p id="save-status" class="error"></p>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ records ============ -->
+      <section id="records-view" class="view hidden">
+        <header class="page-head">
+          <h1>Records</h1>
+          <div class="toolbar">
+            <button id="csv-deid-btn" class="secondary admin-only">Export without PII</button>
+            <button id="csv-btn" class="secondary admin-only">Export CSV</button>
+            <button id="deid-all-btn" class="danger admin-only">Remove PII from all</button>
+          </div>
+        </header>
+        <div class="page-body">
+          <div class="panel">
+            <div class="panel-head"><input id="records-filter" placeholder="Search" class="search"></div>
+            <div class="table-scroll"><table id="records-table" class="data"><thead></thead><tbody></tbody></table></div>
+            <div id="records-empty" class="empty hidden">No records yet.</div>
+          </div>
+          <div id="record-detail" class="panel detail hidden"></div>
+        </div>
+      </section>
+
+      <!-- ============ patients ============ -->
+      <section id="patients-view" class="view hidden">
+        <header class="page-head">
+          <h1>Patients</h1>
+          <div class="toolbar">
+            <label class="button secondary admin-only">Import CSV<input id="patients-import" type="file" accept=".csv,.txt,.tsv" hidden></label>
+            <button id="patient-add">Add patient</button>
+          </div>
+        </header>
+        <div class="page-body">
+          <p id="patients-status" class="notice hidden"></p>
+          <div class="panel">
+            <div class="panel-head"><input id="patients-filter" placeholder="Search by name, patient ID, MRN, member ID or DOB" class="search"></div>
+            <div class="table-scroll"><table id="patients-table" class="data"><thead></thead><tbody></tbody></table></div>
+            <div id="patients-empty" class="empty hidden">No patients yet. Patients are added when a document is saved, or import a CSV with columns such as First Name, Last Name, DOB, MRN and Member ID.</div>
+          </div>
+          <div id="patient-detail" class="panel detail hidden"></div>
+        </div>
+      </section>
+
+      <!-- ============ drugs ============ -->
+      <section id="drugs-view" class="view hidden">
+        <header class="page-head">
+          <h1>Drugs</h1>
+          <div class="toolbar">
+            <button id="fda-sync" class="secondary admin-only">Update from FDA</button>
+            <label class="button secondary admin-only" title="Formulary CSV, FDA product.txt, or the openFDA NDC zip">Import file<input id="drugs-import" type="file" accept=".csv,.txt,.tsv,.zip" hidden></label>
+            <button id="drug-add">Add drug</button>
+          </div>
+        </header>
+        <div class="page-body">
+          <p id="drugs-status" class="notice hidden"></p>
+          <div class="panel">
+            <div class="panel-head"><input id="drugs-filter" placeholder="Search by brand, generic, NDC or HCPCS" class="search"><span id="drugs-count" class="muted-text"></span></div>
+            <div class="table-scroll"><table id="drugs-table" class="data"><thead></thead><tbody></tbody></table></div>
+          </div>
+          <div id="drug-detail" class="panel detail hidden"></div>
+        </div>
+      </section>
+    </main>
+    <div id="drop-overlay" class="drop-overlay hidden"><div>Drop to upload</div></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Real data, accounts, logs: contain PII or secrets. Never commit.
+users.json
+audit.log
+data/
+*.sqlite3
+*.db
+# samples/ holds only synthetic test documents from scripts/make_dummy_docs.py

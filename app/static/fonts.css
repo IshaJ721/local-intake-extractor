@@ -1,0 +1,4 @@
+/* Open Sans (SIL Open Font License 1.1), the typeface used across cnntexas.com.
+   Latin subset, variable weight, bundled locally so the app never contacts Google Fonts. */
+@font-face { font-family: 'Open Sans'; font-style: normal; font-weight: 300 800; font-display: swap;
+  src: url('/static/fonts/OpenSans.woff2') format('woff2'); }
